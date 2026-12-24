@@ -39,10 +39,10 @@ Set up memory-hub for me: https://github.com/ljishen/memory-hub
 1. Read README.md and docs/setup.md there in full before you run anything.
 2. Ask me which machine is the server, which account on it to use, and which machines are clients.
 3. Before you change a machine, look for what docs/setup.md warns about: a claude-mem newer than
-   the one in upstream-commit, an http_proxy, other users on the machine, missing image
-   binaries, and cmem.ai as the model provider. Tell me what you find.
+   memory-hub's, an http_proxy, other users on the machine, and cmem.ai as the model
+   provider. Tell me what you find.
 4. Let me confirm the server's ssh fingerprint myself. Never print the token.
-5. Finish with ./hub.sh check on every machine, and show me the result.
+5. After installing claude-mem, run its image self-test. Finish with ./hub.sh check on every machine, and show me the result.
 ```
 
 ### Or do it yourself
@@ -56,7 +56,14 @@ Set up memory-hub for me: https://github.com/ljishen/memory-hub
 git clone https://github.com/ljishen/memory-hub.git && cd memory-hub
 ```
 
-If your claude-mem is newer than the version in `upstream-commit`, stop here and follow [the setup guide](docs/setup.md#getting-started): claude-mem does not go back to an older version. Otherwise install the version memory-hub works with:
+Compare your claude-mem's version with the one memory-hub works with:
+
+```bash
+claude plugin list | grep -A1 claude-mem@    # yours; nothing when it is not installed
+curl -fsSL "https://raw.githubusercontent.com/thedotmack/claude-mem/$(./hub.sh commit)/package.json" | grep '"version"'    # memory-hub's
+```
+
+If yours is newer, stop here and follow [the setup guide](docs/setup.md#getting-started): claude-mem does not go back to an older version. Otherwise install memory-hub's version:
 
 ```bash
 claude plugin marketplace remove thedotmack    # an error here is fine: it was not installed
@@ -64,7 +71,7 @@ claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
 claude plugin install claude-mem@thedotmack
 ```
 
-Then run the image self-test (*Images* under [Things to know](docs/setup.md#things-to-know)). If it fails, claude-mem keeps only a text description of each image until you repair it.
+Then run the image self-test (*Images* under [Things to know](docs/setup.md#things-to-know)) and come back to this directory. If it fails, claude-mem keeps only a text description of each image until you repair it.
 
 **2. On the server**, start the hub and make a first backup:
 

@@ -14,7 +14,7 @@
 git clone https://github.com/ljishen/memory-hub.git && cd memory-hub
 ```
 
-claude-mem 不会退回旧版本。你的版本比 `upstream-commit` 里的新时，先把你那个版本的提交写进每个 clone 的这个文件，运行一次 `test/run.sh`，再往下做（见[升级](operations.md#升级)）。
+claude-mem 不会退回旧版本。你的版本比 `upstream-commit` 里的新时（比较的命令在 [README](../../README.zh-CN.md#自己动手)），先把你那个版本的提交写进每个 clone 的这个文件，运行一次 `test/run.sh`，再往下做（见[升级](operations.md#升级)）。
 
 ```bash
 claude plugin marketplace remove thedotmack      # 以前加过才需要；没加过会报错，没有影响

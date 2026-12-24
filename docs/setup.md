@@ -14,7 +14,7 @@ The scripts are for Linux. Every machine needs bash, python3 (3.8 or later), cur
 git clone https://github.com/ljishen/memory-hub.git && cd memory-hub
 ```
 
-claude-mem does not go back to an older version. If yours is newer than the one in `upstream-commit`, write the commit of your version to that file in every clone before you go on, and run `test/run.sh` once (see [Upgrading](operations.md#upgrading)).
+claude-mem does not go back to an older version. If yours is newer than the one in `upstream-commit` ([the README](../README.md#or-do-it-yourself) has the commands to compare them), write the commit of your version to that file in every clone before you go on, and run `test/run.sh` once (see [Upgrading](operations.md#upgrading)).
 
 ```bash
 claude plugin marketplace remove thedotmack      # when it was added before; an error if not, which does no harm

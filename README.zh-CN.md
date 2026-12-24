@@ -39,10 +39,9 @@
 1. 先完整读完仓库里的 README.zh-CN.md 和 docs/zh-CN/setup.md，再运行任何命令。
 2. 问我：哪台机器做服务器、用上面的哪个账号、哪些机器是客户端。
 3. 改动一台机器之前，先查 docs/zh-CN/setup.md 里提醒的情况：已装的 claude-mem 比
-   upstream-commit 里的新、设了 http_proxy、机器上有其他用户、缺图片库的二进制包、
-   模型服务用的是 cmem.ai。查到什么都告诉我。
+   memory-hub 用的新、设了 http_proxy、机器上有其他用户、模型服务用的是 cmem.ai。查到什么都告诉我。
 4. 服务器的 ssh 指纹让我自己确认。任何时候都不要把 token 打印出来。
-5. 最后在每台机器上运行 ./hub.sh check，把结果给我看。
+5. 装好 claude-mem 后运行它的图片自检。最后在每台机器上运行 ./hub.sh check，把结果给我看。
 ```
 
 ### 自己动手
@@ -56,7 +55,14 @@
 git clone https://github.com/ljishen/memory-hub.git && cd memory-hub
 ```
 
-已装的 claude-mem 比 `upstream-commit` 里的版本新时，先停在这里，照[安装说明](docs/zh-CN/setup.md#从零开始)做：claude-mem 不会退回旧版本。否则装上和 memory-hub 配套的版本：
+比较你的 claude-mem 和 memory-hub 用的版本：
+
+```bash
+claude plugin list | grep -A1 claude-mem@    # 你的版本；没装过就没有输出
+curl -fsSL "https://raw.githubusercontent.com/thedotmack/claude-mem/$(./hub.sh commit)/package.json" | grep '"version"'    # memory-hub 用的版本
+```
+
+你的更新时，先停在这里，照[安装说明](docs/zh-CN/setup.md#从零开始)做：claude-mem 不会退回旧版本。否则装上 memory-hub 用的版本：
 
 ```bash
 claude plugin marketplace remove thedotmack    # 以前没装过会报错，没有影响
@@ -64,7 +70,7 @@ claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
 claude plugin install claude-mem@thedotmack
 ```
 
-再运行一次图片自检（见[要注意的](docs/zh-CN/setup.md#要注意的)里的“图片”）。没通过的话，修好之前每张图片只会留下一段文字说明。
+再运行一次图片自检（见[要注意的](docs/zh-CN/setup.md#要注意的)里的“图片”），再回到这个目录。没通过的话，修好之前每张图片只会留下一段文字说明。
 
 **2. 服务器上**，启动服务，做第一次备份：
 
