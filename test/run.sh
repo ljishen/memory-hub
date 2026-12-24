@@ -36,10 +36,12 @@ docker build --quiet --target client-test --tag "$CLIENT" --build-arg UPSTREAM_C
   --build-arg http_proxy --build-arg https_proxy --build-arg no_proxy "$HUB" > /dev/null
 quiet "$HUB/hub.sh" up
 clients sync
-quiet "$HUB/hub.sh" backup
+quiet env TZ=UTC-14 "$HUB/hub.sh" backup
 clients after-backup
 quiet "$HUB/hub.sh" compose down --volumes
 backup=$(echo "$T"/backups/[0-9]*)
+[[ ! ${backup##*/} > $(date -u +%Y%m%d-%H%M%S) ]] || { echo "FAIL: a backup made 14 hours ahead of UTC is not named by the time in UTC: ${backup##*/}"; exit 1; }
+echo "PASS: a backup is named by the time in UTC, whatever the server's time zone"
 sed 's/^MEMORY_HUB_USER_ID=.*/MEMORY_HUB_USER_ID=hub-other/' "$T/env" > "$T/other-env"
 if out=$(MEMORY_HUB_ENV=$T/other-env "$HUB/hub.sh" restore "$backup" 2>&1) || [[ $out != *"$(cat "$backup/user-id")"* ]]; then
   echo "FAIL: a restore under another user id does not stop and name the right one: $out"; exit 1; fi

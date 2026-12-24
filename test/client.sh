@@ -71,8 +71,10 @@ grep -q 'run: hub.sh connect' "$T/hub.log" || { cat "$T/hub.log"; fail "check do
 rm "$file"
 hub "$HUB/hub.sh" check && fail "check passes on a machine that is not connected"
 printf '#!/bin/sh\nprintf "app healthy\\ndb healthy\\n"\n' > "$T/fake/docker"; chmod +x "$T/fake/docker"
-mkdir -p "$T/backups/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$T/backups/$(date -u -d '3 hours ago' +%Y%m%d-%H%M%S)"
 hub MEMORY_HUB_ENV="$T/hub-env" MEMORY_HUB_BACKUPS="$T/backups" "$HUB/hub.sh" check || { cat "$T/hub.log"; fail "check finds a fault on a hub's machine whose own claude-mem does not use the hub"; }
+hub TZ=UTC-8 MEMORY_HUB_ENV="$T/hub-env" MEMORY_HUB_BACKUPS="$T/backups" "$HUB/hub.sh" check || { cat "$T/hub.log"; fail "check in another time zone"; }
+grep -q ' 0\.1 days old' "$T/hub.log" || { cat "$T/hub.log"; fail "check, 8 hours ahead of UTC, does not give a backup made 3 hours ago its age of 0.1 days"; }
 
 MEMORY_HUB_ENV=$T/new-env "$HUB/hub.sh" init > /dev/null
 grep -qx "MEMORY_HUB_PROJECT=memory-hub-u$(id -u)" "$T/new-env" || fail "two accounts on one Docker daemon get the same project, and with it each other's data"

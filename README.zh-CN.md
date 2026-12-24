@@ -133,7 +133,7 @@ memory-hub 没有自己的网页。每台机器的 claude-mem 自带网页，`np
 ## 备份和恢复
 
 ```bash
-./hub.sh backup                # 停写几秒，存到 ~/.local/share/memory-hub/backups/，留最近 7 份
+./hub.sh backup                # 停写几秒，存到 ~/.local/share/memory-hub/backups/，留最近 7 份，名字是 UTC 时间
 ./hub.sh restore <备份目录>     # 代替第一次 up，不能用在启动过的服务上
 ```
 

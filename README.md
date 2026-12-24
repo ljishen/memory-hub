@@ -133,7 +133,7 @@ What you lose without cmem.ai: `cmem.ai/work` on a phone or another browser, sha
 ## Backup and restore
 
 ```bash
-./hub.sh backup              # stops writes for a few seconds; keeps 7 in ~/.local/share/memory-hub/backups/
+./hub.sh backup              # stops writes for a few seconds; keeps 7 in ~/.local/share/memory-hub/backups/, named by the time in UTC
 ./hub.sh restore <backup>    # in place of the first `up`; not on a hub that was started before
 ```
 

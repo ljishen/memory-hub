@@ -5,6 +5,7 @@ Only on a machine whose claude-mem syncs with the hub. claude-mem itself reports
 keeps failing; this adds a backup that has stopped and the weekly upgrade test's result.
 Tests: test/notice.py.
 """
+import calendar
 import json
 import os
 import re
@@ -31,12 +32,12 @@ def notices():
     found = []
     # Backups are kept where the hub runs (it has the env file) and where hub.sh copied them before.
     keeps = os.path.isdir(BACKUPS) or os.path.isfile(f"{HOME}/.config/memory-hub/env")
-    # The name is the time of the backup; the time of the directory is when it was copied here.
+    # The name is the time of the backup, in UTC; the time of the directory is when it was copied here.
     names = [n for n in os.listdir(BACKUPS) if re.fullmatch(r"\d{8}-\d{6}", n)] if os.path.isdir(BACKUPS) else []
     newest = max(names, default=None)
     if keeps and newest is None:
         found.append("memory-hub has no backup on this machine.")
-    elif newest and time.time() - time.mktime(time.strptime(newest, "%Y%m%d-%H%M%S")) > MAX_AGE_DAYS * 86400:
+    elif newest and time.time() - calendar.timegm(time.strptime(newest, "%Y%m%d-%H%M%S")) > MAX_AGE_DAYS * 86400:
         found.append(f"memory-hub's newest backup on this machine is from {newest[:4]}-{newest[4:6]}-{newest[6:8]}, more than {MAX_AGE_DAYS} days ago.")
     if notice := read(f"{STATE}/upgrade-notice").strip():
         found.append(notice)

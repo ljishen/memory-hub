@@ -70,7 +70,8 @@ backup() {
   (umask 077; mkdir -p "$BACKUPS")
   exec 9> "$BACKUPS/.lock"
   flock -n 9 || die "another backup is running"
-  name=$(date +%Y%m%d-%H%M%S) partial=$BACKUPS/.partial
+  # UTC: check.py and notice.py read the age from the name, also on machines in other time zones.
+  name=$(date -u +%Y%m%d-%H%M%S) partial=$BACKUPS/.partial
   rm -rf "$partial"; (umask 077; mkdir -p "$partial")
   # Both halves from one moment: a deletion between them would leave a memory without its image.
   if [ "${1:-}" = --last ]; then trap 'echo "the hub is stopped; to start it again: hub.sh compose start app" >&2' EXIT

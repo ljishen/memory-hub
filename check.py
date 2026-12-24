@@ -3,6 +3,7 @@
 
 Read-only. Arguments: the hub's env file (only its machine has one) and the backup directory.
 """
+import calendar
 import http.client
 import json
 import os
@@ -99,7 +100,7 @@ if HERE or os.path.isdir(BACKUPS):
         report(False, "no backup", "run: hub.sh backup" if HERE else "run: hub.sh pull memory-hub")
     else:
         size = sum(e.stat().st_size for e in os.scandir(f"{BACKUPS}/{newest}"))
-        age = (time.time() - time.mktime(time.strptime(newest, "%Y%m%d-%H%M%S"))) / 86400
+        age = (time.time() - calendar.timegm(time.strptime(newest, "%Y%m%d-%H%M%S"))) / 86400
         report(age < 2, f"newest of {len(names)} backups: {newest}, {size / 1e6:.1f} MB, {max(age, 0):.1f} days old",
                "is the daily job there? crontab -l on the hub's machine, systemctl --user list-timers on this one")
 sys.exit(failed)
