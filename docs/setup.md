@@ -76,19 +76,18 @@ The last line is for images; without it they go to cmem.ai. These values win ove
 - **Other users of a machine**: while the hub or the tunnel is down, any user of the machine can take its port and receive the token. On the server, anyone who can use Docker can read all memories. Use only machines whose users you trust.
 - **Logging out**: systemd stops user services when your last session ends, and the tunnel with them. On a machine you only reach over ssh, run `loginctl enable-linger` once. Memories made while disconnected stay on the machine and are sent later.
 - **Machines without systemd** (such as macOS): `connect` does not work there. Keep `ssh -N -L 127.0.0.1:8787:127.0.0.1:8787 memory-hub` running, write the five lines yourself, run `npx claude-mem stop` and `npx claude-mem start`, then `./requeue-images.py` once to send the images again. This is untested.
-- **Images**: claude-mem 17.20.1 installs without the image library's binaries for your platform and then keeps only a text description of each image. To see whether a machine is affected, run its self-test:
+- **Images**: when claude-mem cannot load its image library, it keeps only a text description of each image. To see whether a machine is affected, run its self-test:
 
   ```bash
   cd ~/.claude/plugins/cache/thedotmack/claude-mem/<version>
   ~/.bun/bin/bun --no-install scripts/worker-service.cjs media-smoke
   ```
 
-  If it reports `failed`, add the binaries in the same directory. Every update of claude-mem needs this again:
+  If it reports `failed`, install the plugin's dependencies again in the same directory:
 
   ```bash
-  T=$(mktemp -d)
-  npm install --prefix "$T" "sharp@$(node -p 'require("./node_modules/sharp/package.json").version')"
-  mkdir -p node_modules/@img && cp -a "$T/node_modules/@img/." node_modules/@img/
+  rm -rf node_modules
+  CLAUDE_PLUGIN_ROOT=$PWD node scripts/version-check.js
   npx claude-mem restart
   ```
 

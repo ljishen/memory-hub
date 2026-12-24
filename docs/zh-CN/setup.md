@@ -76,19 +76,18 @@ CMEM_PRO_ORIGIN=http://127.0.0.1:8787
 - **同机的其他人**：服务或隧道停着时，机器上谁都能占用这个端口，收到 token。服务器上能用 Docker 的人能读到全部记忆。只在信得过的机器上用。
 - **退出登录**：用户级服务在最后一个会话退出后停止，隧道也就断了。只用 ssh 登录的机器运行一次 `loginctl enable-linger`。断开时记忆先留在本机，连上后补传。
 - **没有 systemd 的机器**（如 macOS）：`connect` 用不了。自己保持 `ssh -N -L 127.0.0.1:8787:127.0.0.1:8787 memory-hub`，手动写上面五行，运行 `npx claude-mem stop` 和 `npx claude-mem start`，再运行一次 `./requeue-images.py` 重发图片。这种用法没有测过。
-- **图片**：claude-mem 17.20.1 安装时漏掉了图片库在你的平台上的二进制包，结果每张图片只留下一段文字说明。看一台机器有没有这个问题，运行它的自检：
+- **图片**：claude-mem 加载不了图片库时，每张图片只留下一段文字说明。看一台机器有没有这个问题，运行它的自检：
 
   ```bash
   cd ~/.claude/plugins/cache/thedotmack/claude-mem/<version>
   ~/.bun/bin/bun --no-install scripts/worker-service.cjs media-smoke
   ```
 
-  报 `failed` 就在同一个目录里补上。claude-mem 每次更新后都要再补一次：
+  报 `failed` 就在同一个目录里重新安装插件的依赖：
 
   ```bash
-  T=$(mktemp -d)
-  npm install --prefix "$T" "sharp@$(node -p 'require("./node_modules/sharp/package.json").version')"
-  mkdir -p node_modules/@img && cp -a "$T/node_modules/@img/." node_modules/@img/
+  rm -rf node_modules
+  CLAUDE_PLUGIN_ROOT=$PWD node scripts/version-check.js
   npx claude-mem restart
   ```
 
