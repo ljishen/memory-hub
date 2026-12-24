@@ -134,4 +134,4 @@ claude-mem (each machine) ──> 127.0.0.1:8787 ──ssh tunnel──> front (
                                                                            └─ images     ─> images volume
 ```
 
-`front/front.ts` is the part written here. It checks the token, answers the calls sync-api makes to cmem.ai, and stores and serves images: upstream publishes no image server, so this follows its client, `src/services/media/cloud.ts`. sync-api and the image conversion code are taken from one fixed claude-mem commit when the image is built (`./hub.sh commit` prints it).
+claude-mem's source code is not changed. `front/front.ts` is the part written here. It checks the token, answers the calls sync-api makes to cmem.ai, and stores and serves images: upstream publishes no image server, so this follows its client, `src/services/media/cloud.ts`. sync-api and the image conversion code are taken from one fixed claude-mem commit when the image is built (`./hub.sh commit` prints it).

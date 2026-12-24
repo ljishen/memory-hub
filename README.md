@@ -38,8 +38,9 @@ Paste this into Claude Code, or another agent that can run commands:
 Set up memory-hub for me: https://github.com/ljishen/memory-hub
 1. Read README.md and docs/setup.md there in full before you run anything.
 2. Ask me which machine is the server, which account on it to use, and which machines are clients.
-3. Before you change a machine, look for what docs/setup.md warns about: a newer claude-mem,
-   an http_proxy, and cmem.ai as the model provider. Tell me what you find.
+3. Before you change a machine, look for what docs/setup.md warns about: a claude-mem newer than
+   the one in upstream-commit, an http_proxy, other users on the machine, missing image
+   binaries, and cmem.ai as the model provider. Tell me what you find.
 4. Let me confirm the server's ssh fingerprint myself. Never print the token.
 5. Finish with ./hub.sh check on every machine, and show me the result.
 ```
@@ -47,22 +48,30 @@ Set up memory-hub for me: https://github.com/ljishen/memory-hub
 ### Or do it yourself
 
 > [!IMPORTANT]
-> Read [Things to know](docs/setup.md#things-to-know) first if a machine uses a proxy or has users you do not trust, and [Machines that used cmem.ai](docs/setup.md#machines-that-used-cmemai) if yours did. If claude-mem is already installed, step 1 keeps your memories but resets the plugin's options, and it [cannot go back to an older version](docs/setup.md#getting-started).
+> Read [Things to know](docs/setup.md#things-to-know) first if a machine uses a proxy or has users you do not trust, and [Machines that used cmem.ai](docs/setup.md#machines-that-used-cmemai) if yours did. If claude-mem is already installed, step 1 keeps your memories but resets the plugin's options.
 
-**1. On every machine**, get memory-hub and the claude-mem version it works with:
+**1. On every machine**, get memory-hub:
 
 ```bash
 git clone https://github.com/ljishen/memory-hub.git && cd memory-hub
+```
+
+If your claude-mem is newer than the version in `upstream-commit`, stop here and follow [the setup guide](docs/setup.md#getting-started): claude-mem does not go back to an older version. Otherwise install the version memory-hub works with:
+
+```bash
 claude plugin marketplace remove thedotmack    # an error here is fine: it was not installed
 claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
 claude plugin install claude-mem@thedotmack
 ```
 
+Then run the image self-test (*Images* under [Things to know](docs/setup.md#things-to-know)). If it fails, claude-mem keeps only a text description of each image until you repair it.
+
 **2. On the server**, start the hub and make a first backup:
 
 ```bash
-./hub.sh init && ./hub.sh up && ./hub.sh backup
+./hub.sh init && ./hub.sh up
 ./hub.sh connect --here    # only if you also use claude-mem on the server
+./hub.sh backup
 ```
 
 Keep a copy of `~/.config/memory-hub/env` in your password manager. It holds the hub's token.
@@ -75,7 +84,7 @@ Host memory-hub
   User <your account there>
 ```
 
-Run `ssh memory-hub` once. It must log in without a password. Then:
+Run `ssh memory-hub` once and confirm that the fingerprint it shows is your server's. It must log in without a password. Then:
 
 ```bash
 ./hub.sh connect

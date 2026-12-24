@@ -134,4 +134,4 @@ claude-mem（每台机器）──> 127.0.0.1:8787 ──ssh 隧道──> front
                                                                └─ 图片接口    ─> images 卷
 ```
 
-`front/front.ts` 是我们自己写的部分：核对 token、替 cmem.ai 给 sync-api 回执、收发图片（上游没有公开图片服务端，接口照客户端 `src/services/media/cloud.ts` 实现）。sync-api 和图片转换代码构建时从上游固定的那个提交取（`hub.sh commit` 打印它）。
+不改 claude-mem 的源码。`front/front.ts` 是我们自己写的部分：核对 token、替 cmem.ai 给 sync-api 回执、收发图片（上游没有公开图片服务端，接口照客户端 `src/services/media/cloud.ts` 实现）。sync-api 和图片转换代码构建时从上游固定的那个提交取（`hub.sh commit` 打印它）。

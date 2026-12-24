@@ -38,8 +38,9 @@
 帮我安装 memory-hub：https://github.com/ljishen/memory-hub
 1. 先完整读完仓库里的 README.zh-CN.md 和 docs/zh-CN/setup.md，再运行任何命令。
 2. 问我：哪台机器做服务器、用上面的哪个账号、哪些机器是客户端。
-3. 改动一台机器之前，先查 docs/zh-CN/setup.md 里提醒的情况：claude-mem 版本更新、
-   设了 http_proxy、模型服务用的是 cmem.ai。查到什么都告诉我。
+3. 改动一台机器之前，先查 docs/zh-CN/setup.md 里提醒的情况：已装的 claude-mem 比
+   upstream-commit 里的新、设了 http_proxy、机器上有其他用户、缺图片库的二进制包、
+   模型服务用的是 cmem.ai。查到什么都告诉我。
 4. 服务器的 ssh 指纹让我自己确认。任何时候都不要把 token 打印出来。
 5. 最后在每台机器上运行 ./hub.sh check，把结果给我看。
 ```
@@ -47,22 +48,30 @@
 ### 自己动手
 
 > [!IMPORTANT]
-> 电脑上设了代理，或者有你信不过的其他用户，先看[要注意的](docs/zh-CN/setup.md#要注意的)；用过 cmem.ai，先看[原来用 cmem.ai 的机器](docs/zh-CN/setup.md#原来用-cmemai-的机器)。已经装了 claude-mem 的，第 1 步会保留记忆，但会清掉插件选项，而且[不能退回旧版本](docs/zh-CN/setup.md#从零开始)。
+> 电脑上设了代理，或者有你信不过的其他用户，先看[要注意的](docs/zh-CN/setup.md#要注意的)；用过 cmem.ai，先看[原来用 cmem.ai 的机器](docs/zh-CN/setup.md#原来用-cmemai-的机器)。已经装了 claude-mem 的，第 1 步会保留记忆，但会清掉插件选项。
 
-**1. 每台机器上**，下载 memory-hub，装上和它配套的 claude-mem：
+**1. 每台机器上**，下载 memory-hub：
 
 ```bash
 git clone https://github.com/ljishen/memory-hub.git && cd memory-hub
+```
+
+已装的 claude-mem 比 `upstream-commit` 里的版本新时，先停在这里，照[安装说明](docs/zh-CN/setup.md#从零开始)做：claude-mem 不会退回旧版本。否则装上和 memory-hub 配套的版本：
+
+```bash
 claude plugin marketplace remove thedotmack    # 以前没装过会报错，没有影响
 claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
 claude plugin install claude-mem@thedotmack
 ```
 
+再运行一次图片自检（见[要注意的](docs/zh-CN/setup.md#要注意的)里的“图片”）。没通过的话，修好之前每张图片只会留下一段文字说明。
+
 **2. 服务器上**，启动服务，做第一次备份：
 
 ```bash
-./hub.sh init && ./hub.sh up && ./hub.sh backup
+./hub.sh init && ./hub.sh up
 ./hub.sh connect --here    # 服务器自己也用 claude-mem 时才需要
+./hub.sh backup
 ```
 
 把 `~/.config/memory-hub/env` 另存一份到密码管理器，里面有这套服务的 token（访问凭证）。
@@ -75,7 +84,7 @@ Host memory-hub
   User <你在服务器上的账号>
 ```
 
-运行一次 `ssh memory-hub`，要能不输密码就登录。然后：
+运行一次 `ssh memory-hub`，确认显示的指纹是你服务器的；要能不输密码就登录。然后：
 
 ```bash
 ./hub.sh connect
