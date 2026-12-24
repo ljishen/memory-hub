@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly test of the memory hub against the newest claude-mem
+
+[Timer]
+OnCalendar=Mon *-*-* 13:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=Test the memory hub against the newest claude-mem (README.md)
+# Three tries, then none until the timer's next run: a lasting error must not repeat an hour-long
+# test all week.
+StartLimitIntervalSec=1d
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+TimeoutStartSec=1h
+# The clone is where this unit's own link, made by `systemctl --user link`, points.
+ExecStart=/bin/sh -c 'exec "$$(dirname "$$(readlink -f %E/systemd/user/memory-hub-upgrade.service)")/try-upgrade.sh"'
+# After a boot the timer can run before the network is up.
+Restart=on-failure
+RestartSec=1h

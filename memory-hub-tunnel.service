@@ -1,0 +1,15 @@
+[Unit]
+Description=ssh tunnel to the memory hub (README.md)
+# Keep trying, however long the network or the hub's machine is away.
+StartLimitIntervalSec=0
+
+[Service]
+Environment=MEMORY_HUB_PORT=8787
+# Written by `hub.sh connect`.
+EnvironmentFile=-%h/.config/memory-hub/tunnel
+ExecStart=/usr/bin/ssh -N -T -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -L 127.0.0.1:${MEMORY_HUB_PORT}:127.0.0.1:${MEMORY_HUB_PORT} memory-hub
+Restart=always
+RestartSec=10s
+
+[Install]
+WantedBy=default.target

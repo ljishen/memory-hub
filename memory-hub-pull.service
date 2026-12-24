@@ -1,0 +1,10 @@
+[Unit]
+Description=Copy the memory hub's backups to this machine (README.md)
+
+[Service]
+Type=oneshot
+# The clone is where this unit's own link, made by `systemctl --user link`, points.
+ExecStart=/bin/sh -c 'exec "$$(dirname "$$(readlink -f %E/systemd/user/memory-hub-pull.service)")/hub.sh" pull memory-hub'
+# After a boot the timer can run before the network is up.
+Restart=on-failure
+RestartSec=5min

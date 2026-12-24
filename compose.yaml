@@ -1,0 +1,46 @@
+# Run it through hub.sh, which passes the env file (kept outside the repo) and the upstream commit.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      # Over TCP: the image's first start runs a temporary server that listens on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "hub"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      target: app
+      args:
+        UPSTREAM_COMMIT: ${UPSTREAM_COMMIT:?}
+    init: true
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?}@db:5432/hub
+      MEMORY_HUB_TOKEN: ${MEMORY_HUB_TOKEN:?}
+      MEMORY_HUB_USER_ID: ${MEMORY_HUB_USER_ID:?}
+      # Docker's client configuration can put a proxy into every container; the requests inside this
+      # one, with the token in them, must not go there.
+      NO_PROXY: 127.0.0.1
+      no_proxy: 127.0.0.1
+    volumes: ["images:/data"]
+    # Loopback only: other machines come in through ssh (memory-hub-tunnel.service).
+    ports: ["127.0.0.1:${MEMORY_HUB_PORT:-8787}:8787"]
+    healthcheck:
+      test: ["CMD", "bun", "-e", "if (!(await fetch('http://127.0.0.1:8787/health')).ok) process.exit(1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  db:
+  images:
