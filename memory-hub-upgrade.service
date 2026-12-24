@@ -1,5 +1,5 @@
 [Unit]
-Description=Test the memory hub against the newest claude-mem (README.md)
+Description=Test the memory hub against the newest claude-mem (docs/operations.md)
 # Three tries, then none until the timer's next run: a lasting error must not repeat an hour-long
 # test all week.
 StartLimitIntervalSec=1d

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SessionStart hook: say when the memory hub needs the user (README.md, Reminders).
+"""SessionStart hook: say when the memory hub needs the user (docs/operations.md, Reminders).
 
 Only on a machine whose claude-mem syncs with the hub. claude-mem itself reports a sync that
 keeps failing; this adds a backup that has stopped and the weekly upgrade test's result.

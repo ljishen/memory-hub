@@ -1,5 +1,5 @@
 [Unit]
-Description=ssh tunnel to the memory hub (README.md)
+Description=ssh tunnel to the memory hub (docs/setup.md)
 # Keep trying, however long the network or the hub's machine is away.
 StartLimitIntervalSec=0
 

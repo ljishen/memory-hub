@@ -1,5 +1,5 @@
 [Unit]
-Description=Copy the memory hub's backups to this machine (README.md)
+Description=Copy the memory hub's backups to this machine (docs/operations.md)
 
 [Service]
 Type=oneshot

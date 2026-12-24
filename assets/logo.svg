@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="memory-hub">
+<g stroke="#14B8A6" stroke-width="7" stroke-linecap="round"><path d="M64 62V14M64 74L16 108M64 74L112 108"/></g>
+<g fill="#14B8A6"><circle cx="64" cy="13" r="10"/><circle cx="16" cy="108" r="10"/><circle cx="112" cy="108" r="10"/></g>
+<g stroke="#F59E0B" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"><path d="M42 66L64 46L86 66V96H42Z" fill="#F59E0B"/><path d="M31 68L64 38L97 68" fill="none"/></g>
+<circle cx="64" cy="74" r="12" fill="#FFFBEB"/>
+</svg>

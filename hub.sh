@@ -18,7 +18,7 @@
 # MEMORY_HUB_ENV, MEMORY_HUB_BACKUPS and MEMORY_HUB_PROJECT replace the env file, the backup
 # directory and the Compose project; test/run.sh uses them to stay away from the real hub.
 # MEMORY_HUB_NO_BUILD=1 makes up and restore use the images already loaded, on a machine whose
-# Docker cannot download any (README.md).
+# Docker cannot download any (docs/setup.md).
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_FILE=${MEMORY_HUB_ENV:-$HOME/.config/memory-hub/env}
@@ -100,7 +100,7 @@ pull() {
 
 connect() {
   local here=${1:-} settings port token user new file=$HOME/.claude-mem/.env worker started=
-  [ -z "${CLAUDE_MEM_DATA_DIR:-}" ] || die "CLAUDE_MEM_DATA_DIR is set; connect only knows ~/.claude-mem. Set this machine up by hand (README.md, the part for machines without systemd), with the five lines in \$CLAUDE_MEM_DATA_DIR/.env"
+  [ -z "${CLAUDE_MEM_DATA_DIR:-}" ] || die "CLAUDE_MEM_DATA_DIR is set; connect only knows ~/.claude-mem. Set this machine up by hand (docs/setup.md, the part for machines without systemd), with the five lines in \$CLAUDE_MEM_DATA_DIR/.env"
   if [ -n "${http_proxy:-}${HTTP_PROXY:-}" ] && [[ ",${no_proxy:-${NO_PROXY:-}}," != *,127.0.0.1,* ]]; then
     die "http_proxy is set and no_proxy lacks 127.0.0.1: the proxy would get the token. Add it where the proxy is set, open a new shell"
   fi

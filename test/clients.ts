@@ -181,7 +181,7 @@ const stages: Record<string, () => Promise<void>> = {
     check(d.rows('SELECT 1 FROM work_state_entries').length === 1, 'and its to-do items');
     const image = d.rows('SELECT id FROM media_attachments')[0].id;
     await a.uploads.drain();
-    check(await d.resolver.resolve(image).then(() => false, () => true), 'but not images it already uploaded (README.md, moving to the hub)');
+    check(await d.resolver.resolve(image).then(() => false, () => true), 'but not images it already uploaded (docs/setup.md, machines that used cmem.ai)');
   },
 
   async requeued() {

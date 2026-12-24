@@ -27,7 +27,7 @@ commit=$(awk -v tag="refs/tags/v$newest" '$2 == tag || $2 == tag "^{}" { c = $1 
 
 echo "$commit" > "$T/hub/upstream-commit"
 if "$T/hub/test/run.sh" > "$STATE/upgrade-test.log" 2>&1; then
-  echo "claude-mem $newest passes memory-hub's tests ($using is in use); its commit is $commit. The steps are in $DIR/README.md, Upgrading. Ask the user before upgrading." | tee "$NOTICE"
+  echo "claude-mem $newest passes memory-hub's tests ($using is in use); its commit is $commit. The steps are in $DIR/docs/operations.md, Upgrading. Ask the user before upgrading." | tee "$NOTICE"
 else
   why=$(grep -m1 -oE '^(error: )?FAIL.*' "$STATE/upgrade-test.log" || tail -1 "$STATE/upgrade-test.log")
   echo "claude-mem $newest does not pass memory-hub's tests; stay on $using for now. Reason: $why (log: $STATE/upgrade-test.log)" | tee "$NOTICE"
