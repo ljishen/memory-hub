@@ -112,7 +112,7 @@ systemctl --user link --force "$PWD/memory-hub-upgrade.service"
 systemctl --user enable --force --now "$PWD/memory-hub-upgrade.timer"
 ```
 
-To upgrade, `git pull` a newer version of this repository, or write another commit to `upstream-commit` yourself. Then:
+To upgrade, `git pull` a newer version of this repository ([Releases](https://github.com/ljishen/memory-hub/releases) say what changed and what else to do), or write another commit to `upstream-commit` yourself. Then:
 
 ```bash
 test/run.sh          # with upstream's real client: sync, images, backup, restore, a move to an empty hub
@@ -139,3 +139,23 @@ test/run.sh          # the hub with claude-mem's real client: needs Docker, and 
 ```
 
 Both use temporary directories and stay away from a hub that runs on the same machine.
+
+### Releasing
+
+When the tests of the newest commit on `main` have passed on GitHub, tag it and push the tag:
+
+```bash
+git fetch origin
+git tag -a vX.Y.Z origin/main    # opens an editor for the release notes
+git push origin vX.Y.Z
+```
+
+The tag's message becomes the release notes. Write for the people who run a hub: what changed for them, and what they must do. Use lists, not headings: git drops lines that start with `#`. The workflow runs the tests again, adds the claude-mem version and publishes the release.
+
+Choose the number by what an upgrade asks of people:
+
+- **X**: a step beyond those under [Upgrading](#upgrading).
+- **Y**: a new feature, or another claude-mem version.
+- **Z**: only fixes.
+
+Never move or reuse a pushed tag: people may have it already, and the tests ran on the old commit. Release the next number instead. If the workflow failed for a passing reason such as the network, rerun it.

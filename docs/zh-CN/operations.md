@@ -112,7 +112,7 @@ systemctl --user link --force "$PWD/memory-hub-upgrade.service"
 systemctl --user enable --force --now "$PWD/memory-hub-upgrade.timer"
 ```
 
-升级时 `git pull` 本仓库的新版本，或者自己把另一个提交写进 `upstream-commit`，然后：
+升级时 `git pull` 本仓库的新版本（[Releases](https://github.com/ljishen/memory-hub/releases) 写着改了什么、还要做什么），或者自己把另一个提交写进 `upstream-commit`，然后：
 
 ```bash
 test/run.sh          # 用上游真实的客户端代码测同步、图片、备份、恢复、换到空服务
@@ -139,3 +139,23 @@ test/run.sh          # 用 claude-mem 真实的客户端测服务：要有 Docke
 ```
 
 两个测试都用临时目录，不碰同一台机器上正在运行的服务。
+
+### 发布版本
+
+`main` 最新的提交在 GitHub 上测试通过后，给它打标签并推送：
+
+```bash
+git fetch origin
+git tag -a vX.Y.Z origin/main    # 会打开编辑器，写更新说明
+git push origin vX.Y.Z
+```
+
+标签的内容就是更新说明。写给运行服务的人看：对他们来说改了什么，要做什么。说明用英文，用列表，不用标题：git 会删掉以 `#` 开头的行。GitHub 上的 workflow 会再跑一遍测试，补上 claude-mem 的版本，然后发布。
+
+版本号看升级时要人做什么：
+
+- **X**：要做[升级](#升级)以外的步骤。
+- **Y**：有新功能，或换了 claude-mem 的版本。
+- **Z**：只有修复。
+
+推送过的标签不要移动，也不要重用：别人可能已经取走，测试跑的也是旧的提交。发下一个版本号。如果 workflow 是因为网络之类的临时原因失败，重新运行它就行。
