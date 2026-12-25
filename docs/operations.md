@@ -112,7 +112,7 @@ systemctl --user link --force "$PWD/memory-hub-upgrade.service"
 systemctl --user enable --force --now "$PWD/memory-hub-upgrade.timer"
 ```
 
-To upgrade, `git pull` a newer version of this repository ([Releases](https://github.com/ljishen/memory-hub/releases) say what changed and what else to do), or write another commit to `upstream-commit` yourself. Then:
+To upgrade, check out a newer [release](https://github.com/ljishen/memory-hub/releases) of this repository with `git fetch --tags && git checkout vX.Y.Z` (its notes say what changed and what else to do), or write another commit to `upstream-commit` yourself. Then:
 
 ```bash
 test/run.sh          # with upstream's real client: sync, images, backup, restore, a move to an empty hub
@@ -146,11 +146,11 @@ When the tests of the newest commit on `main` have passed on GitHub, tag it and 
 
 ```bash
 git fetch origin
-git tag -a vX.Y.Z origin/main    # opens an editor for the release notes
+git tag -a --no-sign vX.Y.Z origin/main    # opens an editor for the release notes
 git push origin vX.Y.Z
 ```
 
-The tag's message becomes the release notes. Write for the people who run a hub: what changed for them, and what they must do. Use lists, not headings: git drops lines that start with `#`. The workflow runs the tests again, adds the claude-mem version and publishes the release.
+The tag's message becomes the release notes; a signature would end up in them, hence `--no-sign`. Write for the people who run a hub: what changed for them, and what they must do. Use lists, not headings: git drops lines that start with `#`. The workflow runs the tests again, adds the claude-mem version and publishes the release.
 
 Choose the number by what an upgrade asks of people:
 
