@@ -3,7 +3,7 @@
 #
 #   hub.sh init          make the env file with new secrets; keeps one that exists
 #                        (MEMORY_HUB_PORT=... before it picks another port than 8787)
-#   hub.sh up            build and start, or apply a change
+#   hub.sh up            build and start, apply a change, or restart a hub that is unhealthy
 #   hub.sh build         only build the image, to load it on another machine
 #   hub.sh backup        stop writes, save the database and the images, start again
 #   hub.sh backup --last the same, but stay stopped: the hub moves to another machine
@@ -57,7 +57,15 @@ init() {
 
 # The build needs the shell's proxy; the running hub reaches no other host.
 build() { [ -n "${MEMORY_HUB_NO_BUILD:-}" ] || compose build --build-arg http_proxy --build-arg https_proxy --build-arg no_proxy; }
-up() { build; compose up --detach --wait; }
+up() {
+  build
+  compose up --detach --wait && return
+  local failed=$?
+  # `up` leaves an unhealthy container as it is, also when its process died with containerd.
+  compose ps --format '{{.Health}}' | grep -x unhealthy > /dev/null || return "$failed"
+  compose restart
+  compose up --detach --wait
+}
 
 user_id() { setting MEMORY_HUB_USER_ID < "$ENV_FILE"; }
 

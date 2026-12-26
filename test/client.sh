@@ -76,6 +76,23 @@ hub MEMORY_HUB_ENV="$T/hub-env" MEMORY_HUB_BACKUPS="$T/backups" "$HUB/hub.sh" ch
 hub TZ=UTC-8 MEMORY_HUB_ENV="$T/hub-env" MEMORY_HUB_BACKUPS="$T/backups" "$HUB/hub.sh" check || { cat "$T/hub.log"; fail "check in another time zone"; }
 grep -q ' 0\.1 days old' "$T/hub.log" || { cat "$T/hub.log"; fail "check, 8 hours ahead of UTC, does not give a backup made 3 hours ago its age of 0.1 days"; }
 
+# A Docker whose `up` fails until the containers are restarted; $T/health is what `ps` says of them.
+cat > "$T/fake/docker" <<SH
+#!/bin/sh
+case "\$*" in
+  *" restart"*) echo healthy > "$T/health" ;;
+  *" ps "*) cat "$T/health" ;;
+  *" up "*) grep -qx healthy "$T/health" || exit 7 ;;
+esac
+SH
+up() { hub MEMORY_HUB_ENV="$T/hub-env" MEMORY_HUB_NO_BUILD=1 "$HUB/hub.sh" up; }
+echo unhealthy > "$T/health"
+up || { cat "$T/hub.log"; fail "up does not repair a hub whose containers are unhealthy"; }
+echo starting > "$T/health"
+r=0; up || r=$?
+[ "$r" = 7 ] && [ "$(cat "$T/health")" = starting ] || fail "up restarted containers that are not unhealthy, or lost Docker's exit status ($r, not 7)"
+pass "up restarts an unhealthy hub, and passes on any other failure"
+
 MEMORY_HUB_ENV=$T/new-env "$HUB/hub.sh" init > /dev/null
 grep -qx "MEMORY_HUB_PROJECT=memory-hub-u$(id -u)" "$T/new-env" || fail "two accounts on one Docker daemon get the same project, and with it each other's data"
 pass "hub.sh connect sets a machine up once, keeps the token to itself, and check finds what is broken"
