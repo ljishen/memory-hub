@@ -91,9 +91,9 @@ Run `./hub.sh check` first and do what it says. The two usual repairs can be rep
 
 ### Reminders
 
-- The hub or the tunnel is down: after 5 failures in a row or 15 minutes, claude-mem itself says so when a session starts. New memories stay on the machine, and are sent within about 10 minutes after the hub is back.
+- The hub or the tunnel is down: after 5 failures in a row or 15 minutes, claude-mem itself says so when a session starts, and so does `notice.py` (below) after 15 minutes, with the command that finds the cause. New memories stay on the machine, and are sent within about 10 minutes after the hub is back.
 - The token is wrong: claude-mem says so when the next session starts, and sends you to cmem.ai. Run `connect` instead.
-- There is no new backup for two days, or the weekly upgrade trial has a result: `notice.py` says so when a Claude Code session starts, if you add it to the `hooks` in `~/.claude/settings.json`. It says nothing on a machine that does not use the hub.
+- The sync has failed for 15 minutes, there is no new backup for two days, or the weekly upgrade trial has a result: `notice.py` says so when a Claude Code session starts, if you add it to the `hooks` in `~/.claude/settings.json`. It says nothing on a machine that does not use the hub.
 
   ```json
   "SessionStart": [

@@ -12,7 +12,7 @@ HUB = "CLAUDE_MEM_CLOUD_SYNC_HUB_URL=http://127.0.0.1:8787\n"
 CMEM = "CLAUDE_MEM_CLOUD_SYNC_HUB_URL=https://sync.cmem.ai\n"
 
 
-def says(env, backup_days=None, notice=None, runs_hub=False, tz="UTC"):
+def says(env, backup_days=None, notice=None, runs_hub=False, tz="UTC", sync=None):
     with tempfile.TemporaryDirectory() as home:
         def write(path, text):
             os.makedirs(os.path.dirname(f"{home}/{path}"), exist_ok=True)
@@ -27,6 +27,8 @@ def says(env, backup_days=None, notice=None, runs_hub=False, tz="UTC"):
             os.makedirs(backups + time.strftime("%Y%m%d-%H%M%S", time.gmtime(time.time() - days * 86400)))
         if runs_hub:
             write(".config/memory-hub/env", "")
+        if sync is not None:
+            write(".claude-mem/sync-health.json", sync)
         if notice:
             write(".local/state/memory-hub/upgrade-notice", notice)
         run = subprocess.run([sys.executable, HOOK], capture_output=True, text=True, check=True,
@@ -36,6 +38,10 @@ def says(env, backup_days=None, notice=None, runs_hub=False, tz="UTC"):
     out = json.loads(run.stdout)
     assert out["systemMessage"] in out["hookSpecificOutput"]["additionalContext"], "the agent and the user are told different things"
     return out["systemMessage"]
+
+
+def failing(minutes, state="failing"):
+    return json.dumps({"state": state, "failingSinceAt": minutes and int((time.time() - minutes * 60) * 1000)})
 
 
 CASES = [
@@ -48,6 +54,11 @@ CASES = [
     ("a machine that keeps backups but has none is told", says(HUB, []), "no backup"),
     ("the hub's machine without a backup is told", says(HUB, runs_hub=True), "no backup"),
     ("a machine that does not keep backups is told nothing", says(HUB), ""),
+    ("a sync that has failed for 20 minutes is named", says(HUB, sync=failing(20)), "hub.sh check"),
+    ("a sync that has failed for 5 minutes needs no word yet", says(HUB, sync=failing(5)), ""),
+    ("a sync that works again needs no word", says(HUB, sync=failing(None, "ok")), ""),
+    ("a sync paused for its token, which has no start time, is named", says(HUB, sync=failing(None, "auth_paused")), "hub.sh check"),
+    ("a sync file that cannot be read does not hide the backup notice", says(HUB, [2.5], sync="{"), "more than 2 days"),
     ("the upgrade test's result is passed on", says(HUB, [0.5], "17.99.0 ok"), "17.99.0 ok"),
 ]
 bad = [f"FAIL {what}: {got!r}" for what, got, want in CASES if (want not in got if want else got)]

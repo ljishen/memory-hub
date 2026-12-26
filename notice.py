@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """SessionStart hook: say when the memory hub needs the user (docs/operations.md, Reminders).
 
-Only on a machine whose claude-mem syncs with the hub. claude-mem itself reports a sync that
-keeps failing; this adds a backup that has stopped and the weekly upgrade test's result.
+Only on a machine whose claude-mem syncs with the hub: a sync that keeps failing (claude-mem says
+so too, but with cmem.ai's remedies), a backup that has stopped, the weekly upgrade test's result.
 Tests: test/notice.py.
 """
 import calendar
@@ -15,6 +15,7 @@ HOME = os.path.expanduser("~")
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or f"{HOME}/.local/state", "memory-hub")
 BACKUPS = f"{HOME}/.local/share/memory-hub/backups"
 MAX_AGE_DAYS = 2
+MAX_FAILING_MINUTES = 15
 
 
 def read(path):
@@ -30,6 +31,14 @@ def notices():
     if not hub or "cmem.ai" in hub[1]:
         return []
     found = []
+    try:
+        health = json.loads(read(f"{HOME}/.claude-mem/sync-health.json"))
+        # A refused token pauses the sync at once, without a time.
+        since = 0 if health["state"] == "auth_paused" else health["failingSinceAt"]
+        if health["state"] != "ok" and time.time() - since / 1000 > MAX_FAILING_MINUTES * 60:
+            found.append(f"claude-mem on this machine does not sync with memory-hub. To see why: {os.path.dirname(os.path.abspath(__file__))}/hub.sh check")
+    except (ValueError, KeyError, TypeError):
+        pass   # claude-mem's own file: absent before the first sync, and its format can change
     # Backups are kept where the hub runs (it has the env file) and where hub.sh copied them before.
     keeps = os.path.isdir(BACKUPS) or os.path.isfile(f"{HOME}/.config/memory-hub/env")
     # The name is the time of the backup, in UTC; the time of the directory is when it was copied here.
