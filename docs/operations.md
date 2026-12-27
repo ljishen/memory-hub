@@ -30,7 +30,7 @@ systemctl --user enable --force --now "$PWD/memory-hub-pull.timer"
 
 The units run the clone they are linked from. After moving the clone, run these commands again, those for the weekly trial too if you use it (see [Upgrading](#upgrading)), and `connect` for the tunnel.
 
-If the server is lost and only a backup is left: run `init` on a new server, set `MEMORY_HUB_USER_ID` in its env file to the value in the backup's `user-id` (restore stops when they differ), and run `restore`. On each client, change `HostName`, run `ssh memory-hub` once by hand to confirm the new fingerprint, and run `connect`. Text and images the machines made after the backup are sent again; images deleted after the backup come back on the hub.
+If the server is lost and only a backup is left: run `init` on a new server, set `MEMORY_HUB_USER_ID` in its env file to the value in the backup's `user-id` (restore stops when they differ), and run `restore`. On each client, change `HostName`, run `ssh memory-hub` once by hand to confirm the new fingerprint, and run `connect`. Text and images the machines made after the backup are sent again; memories and images deleted after the backup come back on the hub, and machines connected later receive them.
 
 ### Does the data keep growing?
 
@@ -126,6 +126,7 @@ Then bring each machine's clone and its claude-mem to the same commit:
 claude plugin marketplace remove thedotmack
 claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
 claude plugin install claude-mem@thedotmack
+(cd ~/.claude/plugins/cache/thedotmack/claude-mem/<version> && CLAUDE_PLUGIN_ROOT=$PWD node scripts/version-check.js)    # the version just installed
 npx claude-mem restart
 ```
 

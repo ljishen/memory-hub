@@ -22,9 +22,10 @@ claude-mem 不会退回旧版本。你的版本比 `upstream-commit` 里的新�
 claude plugin marketplace remove thedotmack      # 以前加过才需要；没加过会报错，没有影响
 claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
 claude plugin install claude-mem@thedotmack
+(cd ~/.claude/plugins/cache/thedotmack/claude-mem/<version> && CLAUDE_PLUGIN_ROOT=$PWD node scripts/version-check.js)    # 刚装上的版本号
 ```
 
-移除插件市场会一并移除 claude-mem 插件和它保存的插件选项，最后一条命令再装回来；记忆在 `~/.claude-mem`，不受影响。
+移除插件市场会一并移除 claude-mem 插件和它保存的插件选项，第三条命令再装回来，最后一条安装插件自己的依赖：claude-mem 启动时如果还没有这些依赖，到下次重启之前都存不下图片。记忆在 `~/.claude-mem`，不受影响。
 
 **1. 服务器**，一行部署：
 
@@ -93,13 +94,15 @@ CMEM_PRO_ORIGIN=http://127.0.0.1:8787
   npx claude-mem restart
   ```
 
+  用过 cmem.ai、还没接入的机器不要运行最后一行，`connect` 会重新启动 claude-mem。
+
 - **新机器收到什么**：服务上有的全部记忆。从没接入过的旧机器上的记忆不在其中。
 
 ### 原来用 cmem.ai 的机器
 
 如果某台机器的 claude-mem 还用着 cmem.ai 的模型网关（模型地址是 `https://cmem.ai/api/inference/v1`），先在 claude-mem 的设置里换一个模型服务：接入 memory-hub 后，claude-mem 不再把密钥发给那个网关，也就不会产生新记忆。
 
-也是运行 `connect`，每台原来的机器都要接入，而且要赶在 17.20.9 或更新的 claude-mem 第一次带着 cmem.ai 的设置运行之前：从那时起，claude-mem 不再把一个账号下产生的记忆发给别的账号，`connect` 一条也不会重发。所以先关掉这台机器上所有 AI 助手，在普通终端里运行 `npx claude-mem stop`，装上本仓库用的 claude-mem 版本，运行 `connect`，然后才重新打开 AI 助手。这样的版本已经带着 cmem.ai 的设置运行过的机器，`connect` 发不出旧记忆：在那台机器上用上游的脚本导出，再到一台已接入、而且这样的版本从没带着 cmem.ai 的设置运行过的机器上导入。
+也是运行 `connect`，每台原来的机器都要接入，而且要赶在 17.20.9 或更新的 claude-mem 第一次带着 cmem.ai 的设置运行之前：从那时起，claude-mem 不再把一个账号下产生的记忆发给别的账号，`connect` 一条也不会重发。所以先关掉这台机器上所有 AI 助手，在普通终端里运行 `npx claude-mem stop`，装上本仓库用的 claude-mem 版本，运行 `connect`，然后才重新打开 AI 助手。这样的版本已经带着 cmem.ai 的设置运行过的机器，`connect` 发不出旧记忆：在那台机器上用上游的脚本导出，再到一台已接入、而且这样的版本从没带着 cmem.ai 的设置运行过的机器上导入。之后那台旧机器上，这些记忆会显示两份。
 
 每台机器只重发自己产生的记忆，上游排除的早期记录和别的机器传来的副本不会重发。接入后核对条数，缺的用上游的导出、导入脚本补。订阅到期前先别删 cmem.ai 上的数据；产生图片的机器如果已经不在了，要在到期前从 cmem.ai 取回图片。
 

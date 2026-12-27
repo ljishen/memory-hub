@@ -22,9 +22,10 @@ On a machine that used cmem.ai, read [Machines that used cmem.ai](#machines-that
 claude plugin marketplace remove thedotmack      # when it was added before; an error if not, which does no harm
 claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
 claude plugin install claude-mem@thedotmack
+(cd ~/.claude/plugins/cache/thedotmack/claude-mem/<version> && CLAUDE_PLUGIN_ROOT=$PWD node scripts/version-check.js)    # the version just installed
 ```
 
-Removing the marketplace also removes the claude-mem plugin and the plugin options Claude Code saved for it. The last command installs the plugin again. The memories, in `~/.claude-mem`, stay.
+Removing the marketplace also removes the claude-mem plugin and the plugin options Claude Code saved for it. The third command installs the plugin again, and the last its own dependencies: a claude-mem that starts without them keeps no images until it is restarted. The memories, in `~/.claude-mem`, stay.
 
 **1. The server:**
 
@@ -93,13 +94,15 @@ The last line is for images; without it they go to cmem.ai. These values win ove
   npx claude-mem restart
   ```
 
+  On a machine that used cmem.ai and is not connected yet, leave out the last line: `connect` starts claude-mem again.
+
 - **What a new machine receives**: every memory the hub has. Memories on an old machine that never connected are not among them.
 
 ### Machines that used cmem.ai
 
 If claude-mem on a machine also uses cmem.ai's model gateway (its model address is `https://cmem.ai/api/inference/v1`), choose another model provider in claude-mem's settings first: once connected to a hub, claude-mem no longer sends the gateway its key, and makes no new memories.
 
-Run `connect` on every one of them, before claude-mem 17.20.9 or newer first runs there with cmem.ai's settings: from then on claude-mem keeps the memories made under one account back from any other, and `connect` sends none of them. So close every agent on the machine and, in a plain terminal, run `npx claude-mem stop`, install this repository's claude-mem version, run `connect`, and only then open an agent again. From a machine where such a version has already run with cmem.ai, `connect` cannot send the old memories: export them there with upstream's script, and import them on a connected machine where no such version ever ran with cmem.ai.
+Run `connect` on every one of them, before claude-mem 17.20.9 or newer first runs there with cmem.ai's settings: from then on claude-mem keeps the memories made under one account back from any other, and `connect` sends none of them. So close every agent on the machine and, in a plain terminal, run `npx claude-mem stop`, install this repository's claude-mem version, run `connect`, and only then open an agent again. From a machine where such a version has already run with cmem.ai, `connect` cannot send the old memories: export them there with upstream's script, and import them on a connected machine where no such version ever ran with cmem.ai. The old machine then shows them twice.
 
 A machine only sends the memories it made itself; early records that upstream leaves out, and copies that came from other machines, are not sent. Compare the counts afterwards, and fill gaps with upstream's export and import scripts. Do not delete the data on cmem.ai before your subscription ends. If a machine that made images is gone, download those from cmem.ai before then.
 

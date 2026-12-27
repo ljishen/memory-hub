@@ -12,7 +12,7 @@ HUB = "CLAUDE_MEM_CLOUD_SYNC_HUB_URL=http://127.0.0.1:8787\n"
 CMEM = "CLAUDE_MEM_CLOUD_SYNC_HUB_URL=https://sync.cmem.ai\n"
 
 
-def says(env, backup_days=None, notice=None, runs_hub=False, tz="UTC", sync=None):
+def says(env, backup_days=None, notice=None, runs_hub=False, tz="UTC", sync=None, partial_days=()):
     with tempfile.TemporaryDirectory() as home:
         def write(path, text):
             os.makedirs(os.path.dirname(f"{home}/{path}"), exist_ok=True)
@@ -23,8 +23,9 @@ def says(env, backup_days=None, notice=None, runs_hub=False, tz="UTC", sync=None
         backups = home + "/.local/share/memory-hub/backups/"
         if backup_days is not None:
             os.makedirs(backups)
-        for days in backup_days or []:
-            os.makedirs(backups + time.strftime("%Y%m%d-%H%M%S", time.gmtime(time.time() - days * 86400)))
+        for days in [*(backup_days or []), *partial_days]:
+            name = time.strftime("%Y%m%d-%H%M%S", time.gmtime(time.time() - days * 86400))
+            write(f".local/share/memory-hub/backups/{name}/{'hub.dump' if days in partial_days else 'user-id'}", "x")
         if runs_hub:
             write(".config/memory-hub/env", "")
         if sync is not None:
@@ -49,6 +50,7 @@ CASES = [
     ("a machine on cmem.ai is told nothing", says(CMEM, notice="x"), ""),
     ("a fresh backup needs no word", says(HUB, [0.5, 9]), ""),
     ("a backup older than two days is named", says(HUB, [2.5, 9]), "more than 2 days"),
+    ("a copy that stopped partway does not count as a fresh backup", says(HUB, [2.5], partial_days=[0.5]), "more than 2 days"),
     ("14 hours ahead of UTC, a backup under two days old needs no word", says(HUB, [1.6], tz="UTC-14"), ""),
     ("12 hours behind UTC, a backup older than two days is named", says(HUB, [2.4], tz="UTC+12"), "more than 2 days"),
     ("a machine that keeps backups but has none is told", says(HUB, []), "no backup"),

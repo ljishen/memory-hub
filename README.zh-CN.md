@@ -39,7 +39,8 @@
 1. 先完整读完仓库里的 README.zh-CN.md 和 docs/zh-CN/setup.md，再运行任何命令。
 2. 问我：哪台机器做服务器、用上面的哪个账号、哪些机器是客户端。
 3. 改动一台机器之前，先查 docs/zh-CN/setup.md 里提醒的情况：已装的 claude-mem 比
-   memory-hub 用的新、设了 http_proxy、机器上有其他用户、模型服务用的是 cmem.ai。查到什么都告诉我。
+   memory-hub 用的新、设了 http_proxy、机器上有其他用户、模型服务或同步用的是 cmem.ai。查到什么都告诉我。
+   同步用过 cmem.ai 的机器，由我关掉所有 AI 助手，自己在终端里运行命令。
 4. 服务器的 ssh 指纹让我自己确认。任何时候都不要把 token 打印出来。
 5. 装好 claude-mem 后运行它的图片自检。最后在每台机器上运行 ./hub.sh check，把结果给我看。
 ```
@@ -68,7 +69,10 @@ curl -fsSL "https://raw.githubusercontent.com/thedotmack/claude-mem/$(./hub.sh c
 claude plugin marketplace remove thedotmack    # 以前没装过会报错，没有影响
 claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
 claude plugin install claude-mem@thedotmack
+(cd ~/.claude/plugins/cache/thedotmack/claude-mem/<version> && CLAUDE_PLUGIN_ROOT=$PWD node scripts/version-check.js)    # 刚装上的版本号
 ```
+
+最后一行安装插件自己的依赖。claude-mem 启动时如果还没有这些依赖，到下次重启之前都存不下图片。
 
 再运行一次图片自检（见[要注意的](docs/zh-CN/setup.md#要注意的)里的“图片”），再回到这个目录。没通过的话，修好之前每张图片只会留下一段文字说明。
 

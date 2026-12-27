@@ -30,7 +30,7 @@ systemctl --user enable --force --now "$PWD/memory-hub-pull.timer"
 
 定时任务运行的是链接指向的那个 clone。移动 clone 之后，重新运行这两条命令；开了每周试跑的，[升级](#升级)里的两条也要重新运行；隧道则重新运行 `connect`。
 
-服务器坏了、只剩备份时，在新服务器上先 `init`，再把 env 文件里的 `MEMORY_HUB_USER_ID` 改成备份里 `user-id` 的值（不一致时 restore 会停下），然后 `restore`。各台客户端改好 `HostName`，手动 `ssh memory-hub` 一次确认新指纹，再运行 `connect`。备份之后各台机器自己产生的文字和图片会补上；备份之后删除的图片会重新出现在服务上。
+服务器坏了、只剩备份时，在新服务器上先 `init`，再把 env 文件里的 `MEMORY_HUB_USER_ID` 改成备份里 `user-id` 的值（不一致时 restore 会停下），然后 `restore`。各台客户端改好 `HostName`，手动 `ssh memory-hub` 一次确认新指纹，再运行 `connect`。备份之后各台机器自己产生的文字和图片会补上；备份之后删除的记忆和图片会重新出现在服务上，以后新接入的机器也会收到。
 
 ### 数据会越来越大吗
 
@@ -126,6 +126,7 @@ test/run.sh          # 用上游真实的客户端代码测同步、图片、备
 claude plugin marketplace remove thedotmack
 claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
 claude plugin install claude-mem@thedotmack
+(cd ~/.claude/plugins/cache/thedotmack/claude-mem/<version> && CLAUDE_PLUGIN_ROOT=$PWD node scripts/version-check.js)    # 刚装上的版本号
 npx claude-mem restart
 ```
 

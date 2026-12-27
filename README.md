@@ -39,8 +39,9 @@ Set up memory-hub for me: https://github.com/ljishen/memory-hub
 1. Read README.md and docs/setup.md there in full before you run anything.
 2. Ask me which machine is the server, which account on it to use, and which machines are clients.
 3. Before you change a machine, look for what docs/setup.md warns about: a claude-mem newer than
-   memory-hub's, an http_proxy, other users on the machine, and cmem.ai as the model
-   provider. Tell me what you find.
+   memory-hub's, an http_proxy, other users on the machine, and cmem.ai, as the model
+   provider or for sync. Tell me what you find. Where cmem.ai did the sync, I close every agent
+   and run the commands myself in a terminal.
 4. Let me confirm the server's ssh fingerprint myself. Never print the token.
 5. After installing claude-mem, run its image self-test. Finish with ./hub.sh check on every machine, and show me the result.
 ```
@@ -69,7 +70,10 @@ If yours is newer, stop here and follow [the setup guide](docs/setup.md#getting-
 claude plugin marketplace remove thedotmack    # an error here is fine: it was not installed
 claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
 claude plugin install claude-mem@thedotmack
+(cd ~/.claude/plugins/cache/thedotmack/claude-mem/<version> && CLAUDE_PLUGIN_ROOT=$PWD node scripts/version-check.js)    # the version just installed
 ```
+
+The last line installs the plugin's own dependencies. A claude-mem that starts without them keeps no images until it is restarted.
 
 Then run the image self-test (*Images* under [Things to know](docs/setup.md#things-to-know)) and come back to this directory. If it fails, claude-mem keeps only a text description of each image until you repair it.
 

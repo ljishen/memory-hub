@@ -42,7 +42,8 @@ def notices():
     # Backups are kept where the hub runs (it has the env file) and where hub.sh copied them before.
     keeps = os.path.isdir(BACKUPS) or os.path.isfile(f"{HOME}/.config/memory-hub/env")
     # The name is the time of the backup, in UTC; the time of the directory is when it was copied here.
-    names = [n for n in os.listdir(BACKUPS) if re.fullmatch(r"\d{8}-\d{6}", n)] if os.path.isdir(BACKUPS) else []
+    # user-id is the last file rsync copies: without it the copy stopped partway.
+    names = [n for n in os.listdir(BACKUPS) if re.fullmatch(r"\d{8}-\d{6}", n) and os.path.isfile(f"{BACKUPS}/{n}/user-id")] if os.path.isdir(BACKUPS) else []
     newest = max(names, default=None)
     if keeps and newest is None:
         found.append("memory-hub has no backup on this machine.")

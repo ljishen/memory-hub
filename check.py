@@ -94,7 +94,8 @@ if complete:
                "the latest reason: " + "; ".join(str(a.get("latestReason")) for a in aside if a.get("count")))
 
 if HERE or os.path.isdir(BACKUPS):
-    names = [n for n in os.listdir(BACKUPS) if re.fullmatch(r"\d{8}-\d{6}", n)] if os.path.isdir(BACKUPS) else []
+    # user-id is the last file rsync copies: without it the copy stopped partway.
+    names = [n for n in os.listdir(BACKUPS) if re.fullmatch(r"\d{8}-\d{6}", n) and os.path.isfile(f"{BACKUPS}/{n}/user-id")] if os.path.isdir(BACKUPS) else []
     newest = max(names, default=None)
     if newest is None:
         report(False, "no backup", "run: hub.sh backup" if HERE else "run: hub.sh pull memory-hub")
