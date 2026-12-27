@@ -39,7 +39,7 @@ printf '#!/bin/sh\necho "$*" >> "%s/systemctl"\n' "$T" > "$T/fake/systemctl"
 printf '#!/bin/sh\necho "$* ${CLAUDE_MEM_CLOUD_SYNC_TOKEN:-clean}" >> "%s/npx"\n' "$T" > "$T/fake/npx"
 chmod +x "$T"/fake/*
 python3 -I -c 'import sqlite3, sys
-sqlite3.connect(sys.argv[1]).executescript("CREATE TABLE media_attachments (upload_state, upload_retry_at, upload_error, origin, state); INSERT INTO media_attachments VALUES (\"uploaded\", 0, NULL, \"native\", \"ready\");")' "$HOME/.claude-mem/claude-mem.db"
+sqlite3.connect(sys.argv[1]).executescript("CREATE TABLE media_attachments (upload_state, upload_retry_at, upload_error, origin, state); INSERT INTO media_attachments VALUES (\"uploaded\", 0, NULL, \"native\", \"ready\"), (\"cancelled\", 0, \"account_switched\", \"native\", \"ready\"), (\"cancelled\", 0, NULL, \"replica\", \"ready\");")' "$HOME/.claude-mem/claude-mem.db"
 hub() { env -u http_proxy -u HTTP_PROXY PATH="$T/fake:$PATH" CLAUDE_MEM_CLOUD_SYNC_TOKEN=inherited "$@" > "$T/hub.log" 2>&1; }
 file=$HOME/.claude-mem/.env
 
@@ -58,6 +58,9 @@ printf 'OTHER_KEY=stays\nCLAUDE_MEM_CLOUD_SYNC_HUB_URL=http://127.0.0.1:%s\nCLAU
 diff "$T/want" "$file" || fail "connect did not leave the other settings and one copy of its five"
 [ "$(stat -c %a "$file")" = 600 ] || fail "other users can read the token in $file"
 grep -q good "$T/hub.log" && fail "connect printed the token"
+states=$(python3 -I -c 'import sqlite3, sys
+print(*(r[0] for r in sqlite3.connect(sys.argv[1]).execute("SELECT upload_state FROM media_attachments ORDER BY rowid")))' "$HOME/.claude-mem/claude-mem.db")
+[ "$states" = "pending pending cancelled" ] || fail "connect does not send again exactly this machine's images, those the account change cancelled included: $states"
 grep -qx 'claude-mem start clean' "$T/npx" || { cat "$T/npx"; fail "the new worker inherits an old token, which wins over the file"; }
 [ "$(cat "$HOME/.config/memory-hub/tunnel")" = "MEMORY_HUB_PORT=$port" ] || fail "the tunnel does not use the hub's port"
 

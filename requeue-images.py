@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Send this machine's images to the hub again, once, after the machine moved to it from cmem.ai.
 
-claude-mem never uploads an image twice, and cmem.ai has them already. This marks the images this
+claude-mem never uploads an image twice, and cmem.ai has them already; those still waiting when the
+account changed it cancels (upload_error 'account_switched', since 17.20.9). This marks the images this
 machine captured as not uploaded; the running claude-mem worker then sends them within minutes.
 Running it again is harmless: the hub answers a repeated image as it did the first time.
 """
@@ -36,5 +37,6 @@ db = sqlite3.connect(f"file:{data}/claude-mem.db?mode=rw", uri=True, timeout=60)
 with db:
     count = db.execute(
         "UPDATE media_attachments SET upload_state = 'pending', upload_retry_at = 0, upload_error = NULL"
-        " WHERE origin = 'native' AND state = 'ready' AND upload_state = 'uploaded'").rowcount
+        " WHERE origin = 'native' AND state = 'ready'"
+        " AND (upload_state = 'uploaded' OR upload_error = 'account_switched')").rowcount
 print(f"{count} images will be sent to {origin}")

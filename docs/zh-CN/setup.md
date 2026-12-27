@@ -16,6 +16,8 @@ git clone https://github.com/ljishen/memory-hub.git && cd memory-hub
 
 claude-mem 不会退回旧版本。你的版本比 `upstream-commit` 里的新时（比较的命令在 [README](../../README.zh-CN.md#自己动手)），先把你那个版本的提交写进每个 clone 的这个文件，运行一次 `test/run.sh`，再往下做（见[升级](operations.md#升级)）。
 
+用过 cmem.ai 的机器，运行下面的命令之前先看[原来用 cmem.ai 的机器](#原来用-cmemai-的机器)。
+
 ```bash
 claude plugin marketplace remove thedotmack      # 以前加过才需要；没加过会报错，没有影响
 claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
@@ -34,7 +36,7 @@ claude plugin install claude-mem@thedotmack
 
 服务器自己也用 claude-mem 时，再运行 `./hub.sh connect --here`。再运行一次 `./hub.sh backup`，否则 `check` 会报 `BAD  no backup`；然后按[备份和恢复](operations.md#备份和恢复)加上每天的备份。
 
-**2. 每台客户端**：先看[要注意的](#要注意的)里“代理”和“同机的其他人”两条；用过 cmem.ai 的，再看[原来用 cmem.ai 的机器](#原来用-cmemai-的机器)。然后在 `~/.ssh/config` 里加一段，让 `ssh memory-hub` 不用输密码就能登录到服务器上运行服务的那个账号：
+**2. 每台客户端**：先看[要注意的](#要注意的)里“代理”和“同机的其他人”两条。然后在 `~/.ssh/config` 里加一段，让 `ssh memory-hub` 不用输密码就能登录到服务器上运行服务的那个账号：
 
 ```
 Host memory-hub
@@ -97,7 +99,9 @@ CMEM_PRO_ORIGIN=http://127.0.0.1:8787
 
 如果某台机器的 claude-mem 还用着 cmem.ai 的模型网关（模型地址是 `https://cmem.ai/api/inference/v1`），先在 claude-mem 的设置里换一个模型服务：接入 memory-hub 后，claude-mem 不再把密钥发给那个网关，也就不会产生新记忆。
 
-也是运行 `connect`，每台原来的机器都要接入：每台机器只重发自己产生的记忆，上游排除的早期记录和别的机器传来的副本不会重发。接入后核对条数，缺的用上游的导出、导入脚本补。订阅到期前先别删 cmem.ai 上的数据；产生图片的机器如果已经不在了，要在到期前从 cmem.ai 取回图片。
+也是运行 `connect`，每台原来的机器都要接入，而且要赶在 17.20.9 或更新的 claude-mem 第一次带着 cmem.ai 的设置运行之前：从那时起，claude-mem 不再把一个账号下产生的记忆发给别的账号，`connect` 一条也不会重发。所以先关掉这台机器上所有 AI 助手，在普通终端里运行 `npx claude-mem stop`，装上本仓库用的 claude-mem 版本，运行 `connect`，然后才重新打开 AI 助手。这样的版本已经带着 cmem.ai 的设置运行过的机器，`connect` 发不出旧记忆：在那台机器上用上游的脚本导出，再到一台已接入、而且这样的版本从没带着 cmem.ai 的设置运行过的机器上导入。
+
+每台机器只重发自己产生的记忆，上游排除的早期记录和别的机器传来的副本不会重发。接入后核对条数，缺的用上游的导出、导入脚本补。订阅到期前先别删 cmem.ai 上的数据；产生图片的机器如果已经不在了，要在到期前从 cmem.ai 取回图片。
 
 ### 服务器的 Docker 下载不了镜像
 

@@ -16,6 +16,8 @@ git clone https://github.com/ljishen/memory-hub.git && cd memory-hub
 
 claude-mem does not go back to an older version. If yours is newer than the one in `upstream-commit` ([the README](../README.md#or-do-it-yourself) has the commands to compare them), write the commit of your version to that file in every clone before you go on, and run `test/run.sh` once (see [Upgrading](operations.md#upgrading)).
 
+On a machine that used cmem.ai, read [Machines that used cmem.ai](#machines-that-used-cmemai) before the next commands.
+
 ```bash
 claude plugin marketplace remove thedotmack      # when it was added before; an error if not, which does no harm
 claude plugin marketplace add "thedotmack/claude-mem#$(./hub.sh commit)"
@@ -34,7 +36,7 @@ Removing the marketplace also removes the claude-mem plugin and the plugin optio
 
 If you use claude-mem on the server too, also run `./hub.sh connect --here`. Run `./hub.sh backup` once, or `check` reports `BAD  no backup`, and then set up the daily one, see [Backup and restore](operations.md#backup-and-restore).
 
-**2. Each client:** first read the points on proxies and other users under [Things to know](#things-to-know), and [Machines that used cmem.ai](#machines-that-used-cmemai) if yours did. Then add this to `~/.ssh/config`, so that `ssh memory-hub` logs in without a password to the account that runs the hub:
+**2. Each client:** first read the points on proxies and other users under [Things to know](#things-to-know). Then add this to `~/.ssh/config`, so that `ssh memory-hub` logs in without a password to the account that runs the hub:
 
 ```
 Host memory-hub
@@ -97,7 +99,9 @@ The last line is for images; without it they go to cmem.ai. These values win ove
 
 If claude-mem on a machine also uses cmem.ai's model gateway (its model address is `https://cmem.ai/api/inference/v1`), choose another model provider in claude-mem's settings first: once connected to a hub, claude-mem no longer sends the gateway its key, and makes no new memories.
 
-Run `connect` on every one of them. A machine only sends the memories it made itself; early records that upstream leaves out, and copies that came from other machines, are not sent. Compare the counts afterwards, and fill gaps with upstream's export and import scripts. Do not delete the data on cmem.ai before your subscription ends. If a machine that made images is gone, download those from cmem.ai before then.
+Run `connect` on every one of them, before claude-mem 17.20.9 or newer first runs there with cmem.ai's settings: from then on claude-mem keeps the memories made under one account back from any other, and `connect` sends none of them. So close every agent on the machine and, in a plain terminal, run `npx claude-mem stop`, install this repository's claude-mem version, run `connect`, and only then open an agent again. From a machine where such a version has already run with cmem.ai, `connect` cannot send the old memories: export them there with upstream's script, and import them on a connected machine where no such version ever ran with cmem.ai.
+
+A machine only sends the memories it made itself; early records that upstream leaves out, and copies that came from other machines, are not sent. Compare the counts afterwards, and fill gaps with upstream's export and import scripts. Do not delete the data on cmem.ai before your subscription ends. If a machine that made images is gone, download those from cmem.ai before then.
 
 ### When the server's Docker cannot download images
 
