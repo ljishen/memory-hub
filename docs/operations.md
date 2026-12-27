@@ -32,6 +32,8 @@ The units run the clone they are linked from. After moving the clone, run these 
 
 If the server is lost and only a backup is left: run `init` on a new server, set `MEMORY_HUB_USER_ID` in its env file to the value in the backup's `user-id` (restore stops when they differ), and run `restore`. On each client, change `HostName`, run `ssh memory-hub` once by hand to confirm the new fingerprint, and run `connect`. Text and images the machines made after the backup are sent again; memories and images deleted after the backup come back on the hub, and machines connected later receive them.
 
+If no backup is left either, still keep the user id: after `init` on the new server and before the first `up`, set `MEMORY_HUB_USER_ID` in its env file to the `CLAUDE_MEM_CLOUD_SYNC_USER_ID` in any client's `~/.claude-mem/.env`. Under a new user id, claude-mem 17.20.9 and newer keep the memories they already have back from the hub.
+
 ### Does the data keep growing?
 
 There are at most 7 backups on the server and 5 on the client that copies them, and older ones are deleted, but each is a full copy and grows with the data. The hub never deletes old records: upstream's sync log is append-only, and every change is an entry. To see the size:

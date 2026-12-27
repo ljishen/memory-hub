@@ -32,6 +32,8 @@ systemctl --user enable --force --now "$PWD/memory-hub-pull.timer"
 
 服务器坏了、只剩备份时，在新服务器上先 `init`，再把 env 文件里的 `MEMORY_HUB_USER_ID` 改成备份里 `user-id` 的值（不一致时 restore 会停下），然后 `restore`。各台客户端改好 `HostName`，手动 `ssh memory-hub` 一次确认新指纹，再运行 `connect`。备份之后各台机器自己产生的文字和图片会补上；备份之后删除的记忆和图片会重新出现在服务上，以后新接入的机器也会收到。
 
+如果连备份也没有，仍要保留原来的 user id：在新服务器上 `init` 之后、第一次 `up` 之前，把 env 文件里的 `MEMORY_HUB_USER_ID` 改成任意一台客户端 `~/.claude-mem/.env` 里 `CLAUDE_MEM_CLOUD_SYNC_USER_ID` 的值。换了 user id，claude-mem 17.20.9 及更新的版本不会把已有的记忆发给服务。
+
 ### 数据会越来越大吗
 
 备份在服务器上最多 7 份，拷出去的最多 5 份，旧的自动删，但每份都是全量，会随数据变大。服务不会删旧记录：上游的同步日志只增不减，每次修改也算一条。看大小：
