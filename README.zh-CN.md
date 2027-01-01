@@ -106,12 +106,16 @@ Host memory-hub
 $ ./hub.sh check
 ok   claude-mem's settings point to the hub
 ok   the hub answers on http://127.0.0.1:8787
+ok   hub build: <version> (<commit>)
 ok   the claude-mem worker answers
+ok   worker version: <version> (hub: <version>)
 ok   the worker uses these settings
 ok   sync: current
      waiting to be sent: 0 records
 ok   records set aside because they do not sync: 0
 ```
+
+服务端报告构建镜像时使用的上游提交，客户端后台进程只报告运行中的版本号。
 
 `BAD` 开头的行，下面会写明怎么办。在服务器上，`check` 还会显示容器和备份的情况。刚启动、刚备份或刚接入时，稍等一下再运行一次：容器可能还在 `starting`，`sync` 可能要几分钟。接下来设好[每天的备份](docs/zh-CN/operations.md#备份和恢复)。
 

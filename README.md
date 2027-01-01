@@ -107,12 +107,16 @@ Run `ssh memory-hub` once and confirm that the fingerprint it shows is your serv
 $ ./hub.sh check
 ok   claude-mem's settings point to the hub
 ok   the hub answers on http://127.0.0.1:8787
+ok   hub build: <version> (<commit>)
 ok   the claude-mem worker answers
+ok   worker version: <version> (hub: <version>)
 ok   the worker uses these settings
 ok   sync: current
      waiting to be sent: 0 records
 ok   records set aside because they do not sync: 0
 ```
+
+The hub reports the upstream commit baked into its image. The worker reports only its running version number.
 
 A line that starts with `BAD` is followed by what to do. On the server, `check` also shows the containers and the backup. Just after a start, a backup or `connect`, wait a little and run it again: containers can still be `starting`, and `sync` can need a few minutes. Now set up the [daily backup](docs/operations.md#backup-and-restore).
 

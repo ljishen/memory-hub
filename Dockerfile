@@ -5,6 +5,7 @@ ARG UPSTREAM_COMMIT
 ADD https://codeload.github.com/thedotmack/claude-mem/tar.gz/${UPSTREAM_COMMIT} /upstream.tar.gz
 WORKDIR /upstream
 RUN tar -xzf /upstream.tar.gz --strip-components=1
+RUN bun -e 'console.log(JSON.stringify({version: require("./package.json").version, commit: process.env.UPSTREAM_COMMIT}))' > /version.json
 
 FROM oven/bun:1.5-debian AS app
 WORKDIR /hub
@@ -16,6 +17,7 @@ COPY front/package.json front/bun.lock ./
 RUN bun install --frozen-lockfile --production
 COPY --from=upstream /upstream/src/shared/media-contract.ts ./src/shared/
 COPY --from=upstream /upstream/src/services/media/converter.ts ./src/services/media/
+COPY --from=upstream /version.json ./
 COPY front/front.ts ./
 RUN mkdir /data && chown bun:bun /data
 USER bun

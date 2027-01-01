@@ -23,6 +23,8 @@ class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         ok = self.path != "/v1/sync/status" or (self.headers["Authorization"], self.headers["X-User-Id"]) == ("Bearer good", "someone")
         body = open(f"{T}/worker.json", "rb").read() if self.path == "/api/sync/status" else b'{"ok":true}'
+        if self.path in ("/version", "/api/version"):
+            body = open(T + self.path, "rb").read()
         self.send_response(200 if ok else 401); self.end_headers(); self.wfile.write(body)
     def log_message(self, *args): pass
 server = http.server.HTTPServer(("127.0.0.1", 0), H)
@@ -64,6 +66,19 @@ print(*(r[0] for r in sqlite3.connect(sys.argv[1]).execute("SELECT upload_state 
 grep -qx 'claude-mem start clean' "$T/npx" || { cat "$T/npx"; fail "the new worker inherits an old token, which wins over the file"; }
 [ "$(cat "$HOME/.config/memory-hub/tunnel")" = "MEMORY_HUB_PORT=$port" ] || fail "the tunnel does not use the hub's port"
 
+mkdir "$T/api"
+version() { printf '{"version":"1.0","commit":"%s"}' "$1" > "$T/version"; }
+version "$("$HUB/hub.sh" commit)"
+echo '{"version":"0.9"}' > "$T/api/version"
+hub "$HUB/hub.sh" check && fail "check accepts a running worker older than the hub"
+echo '{"version":"1.0"}' > "$T/api/version"
+version old
+hub "$HUB/hub.sh" check && fail "check accepts a different hub build under the same version"
+grep -q 'upgrade the older one only' "$T/hub.log" || fail "a stale clone could prompt a hub downgrade"
+echo 'null' > "$T/version"
+hub "$HUB/hub.sh" check && fail "check accepts a hub without build information"
+grep -q 'the claude-mem worker answers' "$T/hub.log" || fail "missing build information interrupted worker checks"
+version "$("$HUB/hub.sh" commit)"
 hub "$HUB/hub.sh" check || { cat "$T/hub.log"; fail "check found a fault in a working setup"; }
 touch -d 2100-01-01 "$file"
 hub "$HUB/hub.sh" check && fail "check passes although the worker started before the settings changed, so it still syncs with the old service"

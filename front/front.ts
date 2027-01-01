@@ -10,6 +10,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, open, readFile, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import build from './version.json';
 import { convertMedia } from './src/services/media/converter';
 import { MEDIA_LIMITS, MediaError, validateMediaProvenance } from './src/shared/media-contract';
 
@@ -211,6 +212,7 @@ Bun.serve({
   idleTimeout: 255,                // as the hub: a push can wait on its per-user lock
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === '/version') return Response.json(build);
     if (url.pathname === '/health') return passToHub(request, url);
     if (url.pathname.startsWith('/v1/sync/')) return passToHub(request, url);
     const media = /^\/api\/observation-media(\/.*)?$/.exec(url.pathname);

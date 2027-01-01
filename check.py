@@ -42,7 +42,10 @@ def get(url):
     # Never through a proxy: both addresses are on this machine. The worker itself waits up to 20 s
     # for the hub before it answers (upstream CloudSync.ts).
     with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url, timeout=30) as answer:
-        return json.load(answer)
+        data = json.load(answer)
+        if not isinstance(data, dict):
+            raise ValueError("expected a JSON object")
+        return data
 
 
 if HERE:
@@ -62,6 +65,7 @@ else:
 
 if HERE:
     url = f"http://127.0.0.1:{read_settings(HUB_ENV).get('MEMORY_HUB_PORT', '8787')}"
+hub_version = None
 if HERE or complete:
     try:
         healthy = get(f"{url}/health").get("ok") is True
@@ -70,16 +74,36 @@ if HERE or complete:
     report(healthy, f"the hub answers on {url}", "run: hub.sh up" if HERE else
            "systemctl --user status memory-hub-tunnel; if the tunnel runs, look at the hub on its own machine")
 
+    if healthy:
+        try:
+            build = get(f"{url}/version")
+        except UNREADABLE:
+            build = {}
+        with open(os.path.join(os.path.dirname(HUB_SH), "upstream-commit")) as f:
+            expected = f.read().strip()
+        hub_version = build.get("version")
+        commit = build.get("commit")
+        report(bool(hub_version) and commit == expected, f"hub build: {hub_version or 'unknown'} ({commit or 'unknown'})",
+               f"clone expects {expected}. Compare both ends and upgrade the older one only (docs/operations.md, Upgrading)")
+
 if complete:
     try:
         with open(f"{MEM}/worker.pid") as f:
             worker = json.load(f)
         started = datetime.fromisoformat(worker["startedAt"].replace("Z", "+00:00")).timestamp()
-        status = get(f"http://127.0.0.1:{worker['port']}/api/sync/status")
+        api = f"http://127.0.0.1:{worker['port']}/api"
+        status = get(f"{api}/sync/status")
     except UNREADABLE:
         status = None
     report(status is not None, "the claude-mem worker answers", "run: npx claude-mem start")
     if status is not None:
+        if hub_version:
+            try:
+                version = get(f"{api}/version").get("version")
+            except UNREADABLE:
+                version = None
+            report(version == hub_version, f"worker version: {version or 'unknown'} (hub: {hub_version})",
+                   "align claude-mem with the hub and restart the worker (docs/operations.md, Upgrading)")
         # It reads the settings only when it starts; until then it syncs with the old service.
         report(started >= os.path.getmtime(f"{MEM}/.env"), "the worker uses these settings", CONNECT)
         hub, sync, health = (status.get(key) or {} for key in ("hub", "sync", "health"))
