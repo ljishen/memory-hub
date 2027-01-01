@@ -51,6 +51,11 @@ function open(name: string, token = TOKEN) {
 }
 type Device = ReturnType<typeof open>;
 
+function checkTask(device: Device): void {
+  const todo = device.rows("SELECT fields FROM work_state_entries WHERE list_name = 'todo'");
+  check(todo.length === 1 && JSON.parse(todo[0].fields).task === 'ship', 'a to-do item syncs', todo);
+}
+
 function session(device: Device, key: string): number {
   const id = device.store.createSDKSession(`content-${key}`, 'project', 'prompt', undefined, 'claude');
   device.store.updateMemorySessionId(id, `memory-${key}`);
@@ -111,8 +116,7 @@ const stages: Record<string, () => Promise<void>> = {
     a.store.appendWorkStateEntry({ project: 'project', listName: 'todo', fields: { task: 'ship', status: 'doing' } });
     await a.cloud.flush(); await b.cloud.flush(); await a.pull(); await b.pull();
     check(a.titles().join() === 'from-a,from-b' && b.titles().join() === 'from-a,from-b', 'memories sync both ways', [a.titles(), b.titles()]);
-    const todo = b.rows("SELECT fields FROM work_state_entries WHERE list_name = 'todo'");
-    check(todo.length === 1 && JSON.parse(todo[0].fields).task === 'ship', 'a to-do item syncs', todo);
+    checkTask(b);
 
     const image = await capture(a, 'image', await picture(2400, 1500));
     await a.cloud.flush(); await b.pull();
@@ -155,6 +159,11 @@ const stages: Record<string, () => Promise<void>> = {
 
   async 'after-backup'() {
     const a = open('a'), b = open('b');
+    const reader = open('before-restore');
+    await reader.pull();
+    check(reader.titles().join() === 'from-a,from-b,image', 'a fresh client reads the original memories before restore');
+    checkTask(reader);
+    check(await sameImage(a, reader, a.rows('SELECT id FROM media_attachments')[0].id), 'the original image survives byte for byte');
     remember(a, 'after-backup');
     await a.cloud.flush(); await b.pull();
     check(b.titles().includes('after-backup'), 'a memory made after the backup syncs');
@@ -168,6 +177,7 @@ const stages: Record<string, () => Promise<void>> = {
     const all = 'after-backup,after-restore,from-a,from-b,image';
     check(b.titles().join() === all, 'a machine from before the restore misses nothing', b.titles());
     check(c.titles().join() === all, 'a new machine gets the backup and what came after it', c.titles());
+    checkTask(c);
     const image = c.rows('SELECT id FROM media_attachments')[0].id;
     check(await sameImage(a, c, image), 'the image comes back from the backup');
   },

@@ -139,7 +139,7 @@ new=$(printf 'b%.0s' {1..40}); try="$T/try"; mkdir -p "$try/test"
 cp "$HUB/try-upgrade.sh" "$HUB/hub.sh" "$try/"; printf 'a%.0s' {1..40} > "$try/upstream-commit"
 printf '#!/bin/sh\necho "{\\"version\\": \\"$(cat "%s/using")\\"}"\n' "$T" > "$T/fake/curl"
 printf '#!/bin/sh\nprintf "%%s\\trefs/tags/%%s\\n" 1 v1.9.0 2 v1.10.0 %s "v1.10.0^{}"\n' "$new" > "$T/fake/git"
-printf '#!/bin/sh\n[ "$("$(dirname "$0")/../hub.sh" commit)" = %s ] && [ ! -e "%s/broken" ] || { echo "FAIL: images"; exit 1; }\n' "$new" "$T" > "$try/test/run.sh"
+printf '#!/bin/sh\n[ "$("$(dirname "$0")/../hub.sh" commit)" = %s ] && [ "$MEMORY_HUB_TEST_FROM" = "%s" ] && [ ! -e "%s/broken" ] || { echo "FAIL: images"; exit 1; }\n' "$new" "$(cat "$try/upstream-commit")" "$T" > "$try/test/run.sh"
 chmod +x "$T"/fake/* "$try/test/run.sh"
 notice=$HOME/.local/state/memory-hub/upgrade-notice
 trial() { hub "$try/try-upgrade.sh" || { cat "$T/hub.log"; fail "try-upgrade.sh"; }; }

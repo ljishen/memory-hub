@@ -141,6 +141,8 @@ test/client.sh       # connect, check, the scheduled jobs and the reminder: seco
 test/run.sh          # the hub with claude-mem's real client: needs Docker, and the network for the first build
 ```
 
+The Docker test runs both a same-version restore and an upgrade from a fixed earlier claude-mem commit. Set `MEMORY_HUB_TEST_FROM` to the commit you run before upgrading to test that path. The weekly trial supplies it automatically. The upgrade keeps the volumes, checks the old client against the new hub, then restores the old backup and upgrades the clients on their existing databases.
+
 Both use temporary directories and stay away from a hub that runs on the same machine.
 
 ### Releasing
